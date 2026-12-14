@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "minVersion": "0.8.7",
+  "package": "fun.tnlauncher.probe",
+  "client": ["MainMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

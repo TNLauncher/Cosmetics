@@ -12,7 +12,7 @@ root=$(cd ../.. && pwd)
 fetch() {
     local url=$1 file=$2 hash=$3 check=sha256sum
     if [[ ${#hash} == 40 ]]; then check=sha1sum; fi
-    if ! echo "$hash  $file" | "$check" --check --status 2>/dev/null; then
+    if [[ ! -f $file ]] || ! echo "$hash  $file" | "$check" --check --status 2>/dev/null; then
         curl -fsSL --retry 3 --create-dirs "$url" -o "$file"
         echo "$hash  $file" | "$check" --check --status
     fi

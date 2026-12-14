@@ -25,7 +25,7 @@ This changes appearance only. Players sharing a name can display the same skin e
 
 ## Build and release
 
-GitHub Actions reads the matrix from `variants.json`. Every game version compiles against its own official Minecraft client and authlib. The build verifies the pinned game metadata, library hashes and loader installers. Fabric checks the injected method during prelaunch. Forge and NeoForge run in Xvfb until the transformed player class contains the hook. Tests use an isolated game directory. No game classes ship in the mod.
+GitHub Actions reads the matrix from `variants.json`. Every game version compiles against its own official Minecraft client and authlib. The build verifies the pinned game metadata, library hashes and loader installers. Fabric checks the injected method during prelaunch. Forge and NeoForge use a separate test mod to verify the transformed player class before graphics initialization. Tests use an isolated game directory. No game classes ship in the mod.
 
 To check one version locally on Linux with JDK 25, curl, jq, unzip and Xvfb, run
 

@@ -4,11 +4,22 @@ set -euo pipefail
 game=$1
 variant=$(jq -ce --arg game "$game" '.[] | select(.game == $game)' variants.json)
 version=$(cat VERSION)
+root=$PWD
 cd "target/$game"
 export LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null
 echo '{"profiles":{}}' > launcher_profiles.json
 mkdir -p mods assets
 cp "tncosmetics-$version+$game.jar" mods/tnlauncher-cosmetics.jar
+# A separate test-only mod triggers the real loader before any OpenGL window opens.
+mkdir -p check/META-INF
+for file in resources/META-INF/*.toml; do
+    sed 's/tncosmetics/tnprobe/g; s/TNLauncher Cosmetics/TN Probe/g' "$file" > "check/META-INF/${file##*/}"
+done
+sed 's/tncosmetics/tnprobe/g' "$root/manifest.mf" > probe.mf
+cp "$root/test/fml/tnprobe.mixins.json" check/
+javac --release 16 -proc:none -cp "fabric/*:versions/$game/$game.jar" -d check "$root/test/fml/MainMixin.java"
+jar --create --file mods/tnprobe.jar --manifest probe.mf -C check .
+
 for loader in forge neoforge; do
     v=$(jq -er --arg l "$loader" '.loaders[$l]' <<< "$variant")
     hash=$(jq -er --arg l "$loader" '.installers[$l]' <<< "$variant")
@@ -24,20 +35,11 @@ for loader in forge neoforge; do
     cp=$( { jq -r '.libraries[].downloads.artifact.path | "libraries/" + .' loader.json; cut -f2 libraries.tsv; } | awk '!seen[$0]++' | paste -sd:)
     mapfile -t jvm < <(jq -r --arg dir "$PWD/libraries" '.arguments.jvm[] | split("${library_directory}") | join($dir)' loader.json)
     mapfile -t args < <(jq -r '.mainClass, .arguments.game[]' loader.json)
-    java -Xmx2G -Dmixin.debug.verbose=true -Dmixin.debug.export=true \
-        -Dmixin.debug.export.filter=net.minecraft.client.multiplayer.PlayerInfo \
-        -cp "$cp:versions/$game/$game.jar" "${jvm[@]}" "${args[@]}" \
+    timeout 90 java -Xmx2G -cp "$cp:versions/$game/$game.jar" "${jvm[@]}" "${args[@]}" \
         --version "$game" --gameDir "$PWD" --assetsDir "$PWD/assets" --username TestPlayer \
-        --accessToken test --uuid 0123456789ab4455a234567890abcdef --userType legacy > "$loader.log" 2>&1 &
-    pid=$!
-    transformed=.mixin.out/class/net/minecraft/client/multiplayer/PlayerInfo.class
-    for _ in {1..90}; do
-        if [[ -s $transformed ]] || ! kill -0 "$pid" 2>/dev/null; then break; fi
-        sleep 1
-    done
-    kill "$pid" 2>/dev/null || true
-    wait "$pid" || true
-    grep -aq tncosmetics "$transformed" || { tail -100 "$loader.log"; exit 1; }
+        --accessToken test --uuid 0123456789ab4455a234567890abcdef --userType legacy > "$loader.log" 2>&1 || {
+        tail -80 "$loader.log"; exit 1;
+    }
+    grep -q 'TN Cosmetics hook verified' "$loader.log" || { tail -60 "$loader.log"; exit 1; }
     echo "$loader $v applied TNLauncher Cosmetics to PlayerInfo"
-    rm -f "$transformed"
 done
