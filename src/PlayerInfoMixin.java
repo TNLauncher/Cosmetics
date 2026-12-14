@@ -16,7 +16,7 @@ abstract class PlayerInfoMixin {
     @Inject(method = "createSkinLookup", at = @At("RETURN"), cancellable = true)
     private static void tnskins$lookup(GameProfile profile, CallbackInfoReturnable<Supplier<PlayerSkin>> cir) {
         Minecraft client = Minecraft.getInstance();
-        if (client.isMultiplayerServer()) {
+        if (!client.hasSingleplayerServer()) {
             cir.setReturnValue(TNSkins.lookup(client, profile, cir.getReturnValue()));
         }
     }

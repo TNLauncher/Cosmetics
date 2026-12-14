@@ -1,21 +1,55 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-mkdir -p target/lib
-while read -r hash url; do
-    file="target/lib/${url##*/}"
-    if ! echo "$hash  $file" | sha256sum --check --status 2>/dev/null; then
-        curl --fail --silent --show-error --location --retry 3 "$url" -o "$file"
-        echo "$hash  $file" | sha256sum --check
-    fi
-done < dependencies.txt
+game=${1:-26.4}
+variant=$(jq -ce --arg game "$game" '.[] | select(.game == $game)' variants.json)
+version=$(cat VERSION)
+work="$PWD/target/$game"
+mkdir -p "$work"/{fabric,versions/"$game",libraries}
+cd "$work"
+root=$(cd ../.. && pwd)
 
-version=$(jq -er .version resources/fabric.mod.json)
-out="target/tnskins-$version+26.4.jar"
-rm -rf target/classes target/test
+fetch() {
+    local url=$1 file=$2 hash=$3 check=sha256sum
+    if [[ ${#hash} == 40 ]]; then check=sha1sum; fi
+    if ! echo "$hash  $file" | "$check" --check --status 2>/dev/null; then
+        curl -fsSL --retry 3 --create-dirs "$url" -o "$file"
+        echo "$hash  $file" | "$check" --check --status
+    fi
+}
+export -f fetch
+meta="versions/$game/$game.json"
+client="versions/$game/$game.jar"
+fetch "$(jq -r .metadata <<< "$variant")" "$meta" "$(jq -r .sha256 <<< "$variant")"
+fetch "$(jq -r .downloads.client.url "$meta")" "$client" "$(jq -r .downloads.client.sha1 "$meta")"
+while read -r hash url; do
+    fetch "$url" "fabric/${url##*/}" "$hash"
+done < "$root/dependencies.txt"
+
+# Each game's pinned Mojang descriptor provides the matching authlib and runtime jars.
+jq -r '.libraries[] | select(.rules == null or any(.rules[]; .os.name == "linux" and .action == "allow"))
+    | .downloads.artifact | [.url, ("libraries/" + .path), .sha1] | @tsv' "$meta" > libraries.tsv
+xargs -P 8 -n 3 bash -ec 'fetch "$@"' _ < libraries.tsv
+cp="fabric/*:$client:$(cut -f2 libraries.tsv | paste -sd:)"
+forge=$(jq -r '.loaders.forge | split(".")[0]' <<< "$variant")
+pack=$(unzip -p "$client" version.json | jq -er .pack_version.resource_major)
+rm -rf classes test resources
+cp -R "$root/resources" .
+sed -i "s/@VERSION@/$version/g; s/@GAME@/$game/g; s/@FORGE@/$forge/g" resources/META-INF/*.toml resources/fabric.mod.json
+sed -i "s/\"@PACK@\"/$pack/g" resources/pack.mcmeta
+
+out="tnskins-$version+$game.jar"
 # Forge's Mixin supports older class files even when Minecraft requires Java 25.
-javac --release 16 -proc:none -cp 'target/lib/*' -d target/classes src/*.java
-jar --create --date=2026-01-01T00:00:00Z --manifest manifest.mf --file "$out" -C target/classes . -C resources .
-javac --release 16 -proc:none -cp "$out:target/lib/*" -d target/test test/*.java
-java -ea -cp "target/test:$out:target/lib/*" fun.tnlauncher.skins.SkinCheck
+javac --release 16 -proc:none -cp "$cp" -d classes "$root"/src/*.java
+jar --create --date=2026-01-01T00:00:00Z --manifest "$root/manifest.mf" --file "$out" -C classes . -C resources .
+javac --release 16 -proc:none -cp "$out:$cp" -d test "$root/test/SkinCheck.java"
+java -ea -cp "test:$out:$cp" fun.tnlauncher.skins.SkinCheck
+
+mkdir -p probe/mods
+javac --release 16 -proc:none -cp "$cp" -d probe/classes "$root/test/fabric/Probe.java"
+jar --create --file probe/mods/probe.jar -C probe/classes . -C "$root/test/fabric" fabric.mod.json
+cp "$out" probe/mods/tnlauncher-skins.jar
+timeout 60 java -Djava.awt.headless=true -cp "$cp" net.fabricmc.loader.impl.launch.knot.KnotClient \
+    --gameDir "$PWD/probe" --version "$game" --accessToken test | tee fabric.log
+grep -q 'PlayerInfoMixin applied' fabric.log
 sha256sum "$out"

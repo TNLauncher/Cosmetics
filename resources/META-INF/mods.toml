@@ -1,16 +1,16 @@
 modLoader="lowcodefml"
-loaderVersion="[67,)"
+loaderVersion="[@FORGE@,)"
 license="All Rights Reserved"
 
 [[mods]]
 modId="tnskins"
-version="1.2.0"
+version="@VERSION@"
 displayName="TNLauncher Skins"
 displayTest="IGNORE_ALL_VERSION"
 
 [[dependencies.tnskins]]
 modId="minecraft"
 mandatory=true
-versionRange="[26.4]"
+versionRange="[@GAME@]"
 ordering="NONE"
 side="CLIENT"

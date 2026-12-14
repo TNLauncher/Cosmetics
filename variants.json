@@ -1,10 +1,86 @@
 [
   {
+    "game": "26.1",
+    "loaders": {
+      "fabric": "0.20.1",
+      "forge": "62.0.9",
+      "neoforge": "26.1.0.19-beta"
+    },
+    "installers": {
+      "forge": "b18b0fd7a28d2b20a6f623c0bc904a811d7def110b3aa81676e533c3b66c05af",
+      "neoforge": "8fba9309b78ffb14a3791ed64a42b28a4bc924bb38942046949d8b0c7ebd6cc0"
+    },
+    "metadata": "https://piston-meta.mojang.com/v1/packages/1fd51803240a08ec7769ebd7a10f0595901bca50/26.1.json",
+    "sha256": "dc661a9f8b02fd8eba17c346a0111e5723612806530286c7c49d664dab310b93"
+  },
+  {
+    "game": "26.1.1",
+    "loaders": {
+      "fabric": "0.20.1",
+      "forge": "63.0.2",
+      "neoforge": "26.1.1.15-beta"
+    },
+    "installers": {
+      "forge": "e45a722454f83c1251dca0f88518a0a8370fac95c1628ff1171519978ee6dabf",
+      "neoforge": "210855229fb30c2378e3734902c1d07ff62ed97ff55baac21e57f42594b7c063"
+    },
+    "metadata": "https://piston-meta.mojang.com/v1/packages/77aadca569bda2ed75dc2b2b08d533cf4d2a0a5f/26.1.1.json",
+    "sha256": "8d6ab0f959612fc3c35b3acc469a736ef1c3aaaaacb955e8d17ea225d311b42f"
+  },
+  {
+    "game": "26.1.2",
+    "loaders": {
+      "fabric": "0.20.1",
+      "forge": "64.1.7",
+      "neoforge": "26.1.2.130"
+    },
+    "installers": {
+      "forge": "4e61fa98f68ad9c4774cee7f9ba4435b8475d57e424ded623bf5b16e5909a03a",
+      "neoforge": "69f726f2cb88755cb2a3d1dfb1cd36639594e511af00e5e242ed79122a29723f"
+    },
+    "metadata": "https://piston-meta.mojang.com/v1/packages/cce4910c7b796db5ec8e8cb5a3835c2cc2707a91/26.1.2.json",
+    "sha256": "882ada79860e550425727c202aa2939577ae3453b853408ebc4aa6752d783d84"
+  },
+  {
+    "game": "26.2",
+    "loaders": {
+      "fabric": "0.20.1",
+      "forge": "65.1.9",
+      "neoforge": "26.2.0.95"
+    },
+    "installers": {
+      "forge": "e38f8e6b7df49c4ddbca7802bfed53f9a6a1ca103c71dca13d44137aca680278",
+      "neoforge": "2805c5c90a31223815979aa9feaaf7fb3a1859d5c09cdd8d6c8a14442ab6f2a8"
+    },
+    "metadata": "https://piston-meta.mojang.com/v1/packages/25c509805d2bf017accf20292e2b4a6f503c184b/26.2.json",
+    "sha256": "86bc90c98fb268aaa93219ab9e808032a62ced501a6316cb5878571f808e3a1e"
+  },
+  {
+    "game": "26.3",
+    "loaders": {
+      "fabric": "0.20.1",
+      "forge": "66.1.12",
+      "neoforge": "26.3.0.119"
+    },
+    "installers": {
+      "forge": "cb2844db4ac9abae8edf9bce6f48e18522eb9aeb2f4d2134126d88a628108f4a",
+      "neoforge": "59c2e0cc29382afba2935f8314e42d5f4ce8b22b361a7ed27a15cedcd21a7309"
+    },
+    "metadata": "https://piston-meta.mojang.com/v1/packages/cf8ca75bcb68deb12823f203e90ee41e59c174ce/26.3.json",
+    "sha256": "6ee77fad2a915e1011fbbb547d1c733fd58f7203cf60389e3138e797e2ce79f8"
+  },
+  {
     "game": "26.4",
     "loaders": {
       "fabric": "0.20.1",
       "forge": "67.0.5",
       "neoforge": "26.4.0.32-beta"
-    }
+    },
+    "installers": {
+      "forge": "996fd9214af617eafeca3e6c67607408cabc8c1e292829a5637b0706bed792c1",
+      "neoforge": "417158586f1c0fa3a41362017d7bfc2659dc17ad995bd25e0857a8346edb03f2"
+    },
+    "metadata": "https://piston-meta.mojang.com/v1/packages/faa9deba72f57f642c728de085bfbc83f7cbf159/26.4.json",
+    "sha256": "5d150dddf9c2aa8491f3eeab6b0824e698fe9c9707c95e9ae81f60a45a560ff7"
   }
 ]
