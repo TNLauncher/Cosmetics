@@ -1,4 +1,4 @@
-name: Build TNLauncher Skins
+name: Build TNLauncher Cosmetics
 
 on:
   pull_request:
@@ -50,8 +50,8 @@ jobs:
         run: xvfb-run -a ./test/loaders.sh "$GAME"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tnskins-${{ matrix.game }}
-          path: target/${{ matrix.game }}/tnskins-*.jar
+          name: tncosmetics-${{ matrix.game }}
+          path: target/${{ matrix.game }}/tncosmetics-*.jar
           if-no-files-found: error
 
   publish:
@@ -65,14 +65,14 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: tnskins-*
+          pattern: tncosmetics-*
           merge-multiple: true
           path: target
       - name: Assemble verified catalog
         run: |
           version=$(cat VERSION)
           for game in $(jq -r '.[].game' variants.json); do
-            jar="target/tnskins-$version+$game.jar"
+            jar="target/tncosmetics-$version+$game.jar"
             hash=$(sha256sum "$jar" | cut -d' ' -f1)
             jq -ce --arg game "$game" --arg hash "$hash" \
               '.[] | select(.game == $game) | {game, loaders, sha256: $hash}' variants.json
@@ -87,11 +87,16 @@ jobs:
             -in target/catalog.json -out target/signature
           openssl pkeyutl -verify -rawin -pubin -inkey catalog.pub -in target/catalog.json -sigfile target/signature
           jq -n --arg data "$(base64 -w0 target/catalog.json)" --arg signature "$(base64 -w0 target/signature)" \
-            '{data: $data, signature: $signature}' > target/skins.json
+            '{data: $data, signature: $signature}' > target/cosmetics.json
       - name: Publish tested JAR and signed catalog
         if: github.event_name == 'push' && github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "TNLauncher Skins $GITHUB_REF_NAME" \
-            --generate-notes target/*.jar target/skins.json
+          # TNLauncher 1.1.0 requests the original catalog and JAR names.
+          cp target/cosmetics.json target/skins.json
+          for jar in target/tncosmetics-*.jar; do
+            cp "$jar" "${jar/tncosmetics-/tnskins-}"
+          done
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "TNLauncher Cosmetics $GITHUB_REF_NAME" \
+            --generate-notes target/*.jar target/cosmetics.json target/skins.json

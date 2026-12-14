@@ -8,7 +8,7 @@ cd "target/$game"
 export LIBGL_ALWAYS_SOFTWARE=1 ALSOFT_DRIVERS=null
 echo '{"profiles":{}}' > launcher_profiles.json
 mkdir -p mods assets
-cp "tnskins-$version+$game.jar" mods/tnlauncher-skins.jar
+cp "tncosmetics-$version+$game.jar" mods/tnlauncher-cosmetics.jar
 for loader in forge neoforge; do
     v=$(jq -er --arg l "$loader" '.loaders[$l]' <<< "$variant")
     hash=$(jq -er --arg l "$loader" '.installers[$l]' <<< "$variant")
@@ -37,7 +37,7 @@ for loader in forge neoforge; do
     done
     kill "$pid" 2>/dev/null || true
     wait "$pid" || true
-    grep -aq tnskins "$transformed" || { tail -100 "$loader.log"; exit 1; }
-    echo "$loader $v applied TNLauncher Skins to PlayerInfo"
+    grep -aq tncosmetics "$transformed" || { tail -100 "$loader.log"; exit 1; }
+    echo "$loader $v applied TNLauncher Cosmetics to PlayerInfo"
     rm -f "$transformed"
 done

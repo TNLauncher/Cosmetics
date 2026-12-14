@@ -1,4 +1,4 @@
-package fun.tnlauncher.skins;
+package fun.tnlauncher.cosmetics;
 
 import com.mojang.authlib.services.MinecraftServicesDiscoveryService;
 import java.io.File;

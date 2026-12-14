@@ -3,12 +3,12 @@ loaderVersion="[@FORGE@,)"
 license="All Rights Reserved"
 
 [[mods]]
-modId="tnskins"
+modId="tncosmetics"
 version="@VERSION@"
-displayName="TNLauncher Skins"
+displayName="TNLauncher Cosmetics"
 displayTest="IGNORE_ALL_VERSION"
 
-[[dependencies.tnskins]]
+[[dependencies.tncosmetics]]
 modId="minecraft"
 mandatory=true
 versionRange="[@GAME@]"

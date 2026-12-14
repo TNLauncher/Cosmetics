@@ -1,4 +1,4 @@
-package fun.tnlauncher.skins;
+package fun.tnlauncher.cosmetics;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;

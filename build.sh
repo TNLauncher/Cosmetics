@@ -38,17 +38,17 @@ cp -R "$root/resources" .
 sed -i "s/@VERSION@/$version/g; s/@GAME@/$game/g; s/@FORGE@/$forge/g" resources/META-INF/*.toml resources/fabric.mod.json
 sed -i "s/\"@PACK@\"/$pack/g" resources/pack.mcmeta
 
-out="tnskins-$version+$game.jar"
+out="tncosmetics-$version+$game.jar"
 # Forge's Mixin supports older class files even when Minecraft requires Java 25.
 javac --release 16 -proc:none -cp "$cp" -d classes "$root"/src/*.java
 jar --create --date=2026-01-01T00:00:00Z --manifest "$root/manifest.mf" --file "$out" -C classes . -C resources .
 javac --release 16 -proc:none -cp "$out:$cp" -d test "$root/test/SkinCheck.java"
-java -ea -cp "test:$out:$cp" fun.tnlauncher.skins.SkinCheck
+java -ea -cp "test:$out:$cp" fun.tnlauncher.cosmetics.SkinCheck
 
 mkdir -p probe/mods
 javac --release 16 -proc:none -cp "$cp" -d probe/classes "$root/test/fabric/Probe.java"
 jar --create --file probe/mods/probe.jar -C probe/classes . -C "$root/test/fabric" fabric.mod.json
-cp "$out" probe/mods/tnlauncher-skins.jar
+cp "$out" probe/mods/tnlauncher-cosmetics.jar
 timeout 60 java -Djava.awt.headless=true -cp "$cp" net.fabricmc.loader.impl.launch.knot.KnotClient \
     --gameDir "$PWD/probe" --version "$game" --accessToken test | tee fabric.log
 grep -q 'PlayerInfoMixin applied' fabric.log

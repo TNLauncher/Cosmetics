@@ -1,14 +1,14 @@
 license="All Rights Reserved"
 
 [[mods]]
-modId="tnskins"
+modId="tncosmetics"
 version="@VERSION@"
-displayName="TNLauncher Skins"
+displayName="TNLauncher Cosmetics"
 
 [[mixins]]
-config="tnskins.mixins.json"
+config="tncosmetics.mixins.json"
 
-[[dependencies.tnskins]]
+[[dependencies.tncosmetics]]
 modId="minecraft"
 type="required"
 versionRange="[@GAME@]"
