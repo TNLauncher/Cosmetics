@@ -1,0 +1,15 @@
+license="All Rights Reserved"
+
+[[mods]]
+modId="tnskins"
+version="1.2.0"
+displayName="TNLauncher Skins"
+
+[[mixins]]
+config="tnskins.mixins.json"
+
+[[dependencies.tnskins]]
+modId="minecraft"
+type="required"
+versionRange="[26.4]"
+side="CLIENT"
