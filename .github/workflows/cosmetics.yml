@@ -54,8 +54,28 @@ jobs:
           path: target/${{ matrix.game }}/tncosmetics-*.jar
           if-no-files-found: error
 
+  legacy:
+    needs: matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Verify the shared Java 8 agent against every legacy client
+        run: ./legacy/build.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tncosmetics-legacy
+          path: target/legacy/tncosmetics-legacy-*.jar
+          if-no-files-found: error
+
   publish:
-    needs: build
+    needs: [build, legacy]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -77,7 +97,11 @@ jobs:
             jq -ce --arg game "$game" --arg hash "$hash" \
               '.[] | select(.game == $game) | {game, loaders, sha256: $hash}' variants.json
           done > target/entries.jsonl
-          jq -cs --arg version "$version" '{version: $version, variants: .}' target/entries.jsonl > target/catalog.json
+          agent="target/tncosmetics-legacy-$version.jar"
+          hash=$(sha256sum "$agent" | cut -d' ' -f1)
+          jq -cs --arg version "$version" --arg hash "$hash" --slurpfile clients legacy/clients.json \
+            '{version: $version, variants: ., legacy: {games: ($clients[0] | keys), sha256: $hash}}' \
+            target/entries.jsonl > target/catalog.json
       - name: Sign release catalog
         if: github.event_name == 'push' && github.ref_type == 'tag'
         env:
@@ -95,7 +119,7 @@ jobs:
         run: |
           # TNLauncher 1.1.0 requests the original catalog and JAR names.
           cp target/cosmetics.json target/skins.json
-          for jar in target/tncosmetics-*.jar; do
+          for jar in target/tncosmetics-"$(cat VERSION)"+*.jar; do
             cp "$jar" "${jar/tncosmetics-/tnskins-}"
           done
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "TNLauncher Cosmetics $GITHUB_REF_NAME" \
