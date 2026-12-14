@@ -12,8 +12,8 @@ public class LiveSkinCheck {
         if (args.length == 0) return;
         var discovery = MinecraftServicesDiscoveryService.create(Proxy.NO_PROXY, "26.4");
         var services = Services.create(discovery, new File("."));
-        var remote = TNSkins.resolve(services, args[0].toLowerCase(Locale.ROOT), null).orElseThrow();
-        var local = TNSkins.resolve(services, args[0], remote.id()).orElseThrow();
+        var remote = TNSkins.resolve(services, args[0].toLowerCase(Locale.ROOT), null).orElseThrow().profile();
+        var local = TNSkins.resolve(services, args[0], remote.id()).orElseThrow().profile();
         assert local.id().equals(remote.id());
         assert TNSkins.resolve(services, "OtherName", remote.id()).isEmpty();
         System.out.println("Signed skin resolved for both local and remote profiles");

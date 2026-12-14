@@ -1,0 +1,7 @@
+{
+  "required": false,
+  "minVersion": "0.8.7",
+  "package": "fun.tnlauncher.cosmetics.accessory.mixin",
+  "client": ["AvatarRendererMixin", "AvatarStateMixin", "MinecraftMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

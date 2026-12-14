@@ -1,6 +1,6 @@
 # TNLauncher Cosmetics
 
-Client-side cosmetics for [TNLauncher](https://github.com/TNLauncher/Launcher). The first feature is multiplayer skins. Each viewer needs a TNLauncher account with authlib-injector and a compatible client. Servers need no changes.
+Client-side cosmetics for [TNLauncher](https://github.com/TNLauncher/Launcher). Supports multiplayer skins, capes and elytra textures. Each viewer needs a TNLauncher account with authlib-injector and a compatible client. Servers need no changes.
 
 TNLauncher 1.1.1 automatically selects a signed build when you start Minecraft.
 
@@ -27,11 +27,21 @@ Each row in [variants.json](variants.json) produces one JAR with metadata for Fa
 | 26.3 | 0.20.1 | 66.1.12 | 26.3.0.119 |
 | 26.4 | 0.20.1 | 67.0.5 | 26.4.0.32-beta |
 
-## Skins
+## Outfits
 
-The legacy agent sends profile names to TNLauncher's Yggdrasil API for skin lookups. The 26.x mod uses the local account UUID and looks up other players by name, regardless of the UUID assigned by the server. Matching is case-insensitive. Only signed skins from `https://api.tnlauncher.fun/textures/` take priority over the server skin. The original lookup is the fallback when the profile is unavailable. Lookups are cached for two minutes. Rejoin to refresh.
+In the launcher, select a TNLauncher account, open **Customization**, upload a 64×64 skin and choose Steve (classic) or Alex (slim). Cape and elytra textures use separate 64×32 PNGs. **Save outfit** keeps one of ten named outfits in your account. **Apply** changes what other compatible clients can see. The game decides when to render each item, so equip elytra to see their texture.
+
+Only the worn textures appear in the signed game profile. Any of the three may be absent. On 26.x missing parts use the server appearance. The legacy agent passes the whole selected profile to the game's skin manager, so fallback for individual parts depends on the game version.
+
+The legacy agent sends profile names to TNLauncher's Yggdrasil API for skin lookups. The 26.x mod uses the local account UUID and looks up other players by name, regardless of the UUID assigned by the server. Matching is case-insensitive. Only signed textures from `https://api.tnlauncher.fun/textures/` take priority over the server skin. The original lookup is the fallback when the profile is unavailable. Lookups are cached for two minutes. Rejoin to refresh.
 
 This changes appearance only. Players sharing a name can display the same skin even when they have different UUIDs. A matching skin does not prove account ownership.
+
+### 3D accessories on Fabric 26.4
+
+The experimental Fabric layer displays the active outfit in singleplayer, multiplayer and inventory previews. Join again to refresh it. The launcher can hide other players’ accessories with `-Dtncosmetics.hideOtherAccessories=true`. Set `-Dtncosmetics.disabled=true` to skip the accessory layer’s lookups and rendering. Forge, NeoForge, previous 26.x builds and the legacy agent keep their texture support.
+
+The client requests only the active selection by TN profile UUID. Remote names use the existing profile lookup, even for players with a default skin. No launcher token is required. The mod verifies the [content index](content/README.md) with Ed25519 and caches verified models by SHA-256 in `tncosmetics/accessories` inside the instance. Missing items are skipped independently. Armor and elytra take priority, and a visible backpack or pair of wings temporarily hides the cape.
 
 ## Build and release
 

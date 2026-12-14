@@ -90,20 +90,29 @@ public final class Skins {
             profile = api.getMethod("fillProfileProperties", profileType, boolean.class).invoke(service, empty, true);
         }
         if (profile == null || !name.equalsIgnoreCase(name(profile))) return null;
-        Object skin = null;
+        boolean found = false;
         try {
             Object textures = api.getMethod("getTextures", profileType).invoke(service, profile);
             if (!"SIGNED".equals(String.valueOf(textures.getClass().getMethod("signatureState").invoke(textures)))) return null;
-            skin = textures.getClass().getMethod("skin").invoke(textures);
+            for (String part : new String[]{"skin", "cape", "elytra"}) {
+                Object texture = textures.getClass().getMethod(part).invoke(textures);
+                if (texture == null) continue;
+                if (!trusted(texture)) return null;
+                found = true;
+            }
         } catch (NoSuchMethodException legacy) {
             Map<?,?> textures = (Map<?,?>) api.getMethod("getTextures", profileType, boolean.class).invoke(service, profile, true);
-            for (Map.Entry<?,?> entry : textures.entrySet()) {
-                if ("SKIN".equals(entry.getKey().toString())) skin = entry.getValue();
+            for (Object texture : textures.values()) {
+                if (!trusted(texture)) return null;
+                found = true;
             }
         }
-        if (skin == null) return null;
-        String url = (String) skin.getClass().getMethod("getUrl").invoke(skin);
-        return url.matches("https://api[.]tnlauncher[.]fun/textures/[a-f0-9]{64}") ? profile : null;
+        return found ? profile : null;
+    }
+
+    private static boolean trusted(Object texture) throws Exception {
+        String url = (String) texture.getClass().getMethod("getUrl").invoke(texture);
+        return url.matches("https://api[.]tnlauncher[.]fun/textures/[a-f0-9]{64}");
     }
 
     public static Object prefer(Object player, Object service) {
