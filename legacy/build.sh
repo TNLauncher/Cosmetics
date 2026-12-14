@@ -8,7 +8,7 @@ cd target/legacy
 while read -r hash url; do
     [[ $url == */org/ow2/asm/* ]] || continue
     file="lib/${url##*/}"
-    if ! echo "$hash  $file" | sha256sum --status -c - 2>/dev/null; then
+    if [[ ! -f $file ]] || ! echo "$hash  $file" | sha256sum --status -c - 2>/dev/null; then
         curl --retry 3 -fsSL "$url" -o "$file"
         echo "$hash  $file" | sha256sum --status -c -
     fi
@@ -33,7 +33,7 @@ for game in "${games[@]}"; do
 done > checksums
 xargs -P 6 -n 2 bash -ec '
     file="clients/$2.jar"
-    if ! echo "$1  $file" | sha1sum --status -c - 2>/dev/null; then
+    if [[ ! -f $file ]] || ! echo "$1  $file" | sha1sum --status -c - 2>/dev/null; then
         curl --retry 3 -fsSL "https://piston-data.mojang.com/v1/objects/$1/client.jar" -o "$file"
         echo "$1  $file" | sha1sum --status -c -
     fi' _ < checksums
