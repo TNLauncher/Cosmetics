@@ -1,0 +1,62 @@
+name: Build TNLauncher Skins
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: ./build.sh
+      - name: Check release metadata
+        run: |
+          version=$(jq -er .version resources/fabric.mod.json)
+          for file in resources/META-INF/*.toml; do
+            grep -Fx "version=\"$version\"" "$file"
+          done
+          if [[ $GITHUB_REF_TYPE == tag ]]; then
+            test "$GITHUB_REF_NAME" = "v$version"
+          fi
+          jar="target/tnskins-$version+26.4.jar"
+          hash=$(sha256sum "$jar" | cut -d' ' -f1)
+          jq -c --arg version "$version" --arg sha256 "$hash" \
+            '{version: $version, variants: map(. + {sha256: $sha256})}' variants.json > target/catalog.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tnskins
+          path: target/*.jar
+          if-no-files-found: error
+      - name: Sign release catalog
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          SIGNING_KEY: ${{ secrets.SKIN_CATALOG_KEY }}
+        run: |
+          openssl pkeyutl -sign -rawin -inkey <(printf '%s\n' "$SIGNING_KEY") \
+            -in target/catalog.json -out target/signature
+          openssl pkeyutl -verify -rawin -pubin -inkey catalog.pub -in target/catalog.json -sigfile target/signature
+          jq -n --arg data "$(base64 -w0 target/catalog.json)" --arg signature "$(base64 -w0 target/signature)" \
+            '{data: $data, signature: $signature}' > target/skins.json
+      - name: Publish tested JAR and signed catalog
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "TNLauncher Skins $GITHUB_REF_NAME" \
+            --generate-notes target/*.jar target/skins.json
