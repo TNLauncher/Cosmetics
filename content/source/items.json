@@ -1,0 +1,29 @@
+{
+  "revision": 1,
+  "items": [
+    {
+      "id": "gold-crown",
+      "name": "Корона",
+      "slot": "head",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "crown": "head" }
+    },
+    {
+      "id": "sneakers",
+      "name": "Кроссовки",
+      "slot": "feet",
+      "conflicts": [],
+      "colorable": true,
+      "roots": { "shoe_left": "legL", "shoe_right": "legR" }
+    },
+    {
+      "id": "angel-wings",
+      "name": "Ангельские крылья",
+      "slot": "wings",
+      "conflicts": ["back"],
+      "colorable": false,
+      "roots": { "wing_left": "body", "wing_right": "body" }
+    }
+  ]
+}

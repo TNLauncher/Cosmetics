@@ -1,0 +1,15 @@
+{
+  "pose": {
+    "head": { "origin": [0, 0, 0], "rotation": [0, 20, 0] },
+    "body": { "origin": [0, 0, 0], "rotation": [0, 0, 0] },
+    "legL": { "origin": [1.9, 12, 0], "rotation": [-30, 0, 0] },
+    "legR": { "origin": [-1.9, 12, 0], "rotation": [30, 0, 0] }
+  },
+  "centers": [
+    { "id": "gold-crown", "bone": "crown", "cube": 16, "at": [-2.052121, -8.5, -5.638156] },
+    { "id": "sneakers", "bone": "shoe_left", "cube": 0, "at": [2.52, 22.012401, -6.358013] },
+    { "id": "sneakers", "bone": "shoe_right", "cube": 0, "at": [-2.52, 22.512401, 5.491987] },
+    { "id": "angel-wings", "bone": "wing_left", "cube": 6, "at": [15.229832, -4.5, 9.037715] },
+    { "id": "angel-wings", "bone": "wing_right", "cube": 6, "at": [-15.229832, -4.5, 9.037715] }
+  ]
+}

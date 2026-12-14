@@ -1,0 +1,58 @@
+# Accessory content v1
+
+Run from `TNLauncher-Cosmetics/content` with Node.js 22.20 or recent 24.x. The builder uses Node built-ins. Blockbench is only needed for editing.
+
+```sh
+node --test build.test.mjs
+node build.mjs target/demo
+```
+
+The test build creates a new directory with `catalog.json`, `assets/<sha256>.json` and a test `catalog.pub`. Choose a fresh directory for each build. The private Ed25519 key exists only in memory. Give the matching public key to the isolated test reader. Release clients and servers reject these signatures.
+
+| ID | Slot | Root attachments | Behavior |
+| --- | --- | --- | --- |
+| [gold-crown](source/gold-crown.bbmodel) | head | crown → head | Turns with the head |
+| [sneakers](source/sneakers.bbmodel) | feet | shoe_left → legL, shoe_right → legR | Single selection, independent legs, optional tint |
+| [angel-wings](source/angel-wings.bbmodel) | wings | wing_left and wing_right → body | Conflicts with back, animated in idle, walk and fly |
+
+## Editing and fixtures
+
+Edit the embedded textures and geometry in `source/<id>.bbmodel`. Set each item's name, slot, conflicting slots, colorability and root map in [items.json](source/items.json). IDs match `^[a-z0-9][a-z0-9-]{0,63}$`. Reserve `catalog` and `step` for fixture files. Never reassign a retired ID. Increment the positive revision for each published index, including rollbacks.
+
+Use `node build.mjs --fixtures` after intentional edits, then rerun the tests. This replaces the shared Java, Rust and TypeScript examples in [fixtures](fixtures) and generates a new test signature and public key. The signed index data and model bytes match the distribution build. In fixtures, look up models by `<id>.json`. Bind each test to the public key from the same directory.
+
+The [reference pose](fixtures/step.json) gives model-space centers of zero-based cubes measured in Blockbench 5.2.2. The origin is the neck joint. The head turns 20° and the wings use the first frame. The left foot is forward, towards negative Z. The test checks the jewel, both soles and both wing tips within 0.00001 skin pixels. Recheck these markers in the editor if geometry changes. The fixture command leaves the pose and image untouched.
+
+![Left shoe forward, right shoe back in Blockbench](fixtures/step.png)
+
+## Blockbench subset
+
+Use project format 5.0, Generic Model (`free`), Box UV, one embedded non-interlaced RGBA8 PNG with matching UV and pixel dimensions up to 256 × 256. Keep all six cube faces on texture 0. Use positive whole-pixel sizes and integer UV offsets. Fractional positions are supported. Use groups for rotations. The exporter rejects mirrored UVs, per-cube rotation, inflate, missing references and repeated bones. It emits only geometry, PNG bytes and numeric rotation tracks. External textures, controllers, expression-based keyframes, scripts and archives have no representation.
+
+Place the standing player on the Blockbench floor with the face pointing towards −Z. The table gives absolute Blockbench pivots in skin pixels. Left and right refer to the wearer.
+
+| Slots | Allowed parts and pivots |
+| --- | --- |
+| head, face | head (0, 24, 0) |
+| neck, back, wings, waist, tail, shoulders | body (0, 24, 0) |
+| hands | armL (−5, 22, 0), armR (5, 22, 0) |
+| chest | body, armL, armR |
+| feet, legs | legL (−1.9, 12, 0), legR (1.9, 12, 0) |
+
+Map every top-level group name to an allowed part. Children inherit the attachment. Both back and wings must list the other slot as a conflict. A slot holds one item. The server validates selections. Client-side armor, elytra, cape and invisibility rules leave the saved selection intact.
+
+## Runtime model
+
+Each asset is one UTF-8 JSON object with `version: 1`, `texture` (plain base64 PNG), `bones` and `clips`. Limit each asset to 256 KiB including texture and animations, with up to 16 bones and 64 cubes total. Render thumbnails from this same geometry and texture. The v1 tint mask covers the whole colorable texture. Multiply RGB by the chosen `#RRGGBB` channels divided by 255, preserving alpha. Missing color means white.
+
+- One skin pixel equals 1/16 block. Positive X points to the wearer's left, Y down, Z back. Relative to the attachment's Blockbench origin, map positions and angles from `[x,y,z]` to `[-x,-y,z]`.
+- Each bone has a unique ASCII name (letters, digits, hyphens and underscores), a root `attachTo` or earlier `parent` name, a `pivot`, optional `rotation` in degrees and `cubes`. Both pivots and cube minimum corners (`from`) are absolute within the attached part, including descendants. The opposite corner is `from + size`.
+- Start with the posed body part. Append each ancestor and bone transform in order. With column vectors each transform is `T(pivot) Rz Ry Rx T(-pivot)`. A point rotates around X, then Y, then Z. Apply no extra child offset.
+- For cube size `[w,h,d]`, `uv: [u,v]` starts a Minecraft box unwrap in PNG pixels from the top left. The top strip has depth d, with top and bottom starting at u+d and u+d+w. Below it, at v+d, the −X, front (−Z), +X and back (+Z) faces have widths d, w, d, w and height h. The full rectangle spans `2*(w+d)` by `h+d`.
+- Supported loop names are `idle`, `walk`, `fly`. Each has a `duration` of 0.01–60 seconds and `tracks` keyed by bone name. Frames are `[seconds,rx,ry,rz]` in strictly increasing order, at most 256 per track. Author matching first and last rotations at 0 and duration. Linearly interpolate at time modulo duration and add degrees to the base rotation. A missing track contributes zero.
+
+## Signed distribution
+
+Only in the release process, feed the Ed25519 private PEM through standard input to `node build.mjs <new-directory> --sign`. The builder verifies the signature against [the pinned public key](../catalog.pub) before creating output. It writes assets first and the index last. Keep source projects, fixtures and private keys outside the served directory.
+
+The index envelope contains base64 `data` and `signature` and fits in 1 MiB. Verify Ed25519 over the decoded data bytes before parsing the UTF-8 JSON. Require `format` equal to `tn-accessories-v1`, a positive `revision` and `items`. Each entry contains `id`, `name`, `slot`, `conflicts`, `colorable`, lowercase hex `sha256` and `size` in bytes. Check size and SHA-256 against the exact asset bytes before parsing. The JAR installation catalog `cosmetics.json` has its own schema and is built separately.
