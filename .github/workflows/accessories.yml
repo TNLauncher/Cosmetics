@@ -12,6 +12,10 @@ permissions:
 
 jobs:
   content:
+    # All release tags write one catalog. Never cancel an active publication.
+    concurrency:
+      group: ${{ github.ref_type == 'tag' && 'accessories-publish' || github.run_id }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     services:
       s3:
@@ -35,6 +39,7 @@ jobs:
           AWS_REGION: ${{ vars.AWS_REGION }}
           S3_BUCKET: ${{ vars.S3_BUCKET }}
           S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+          SERIALIZED_CATALOG_WRITE: ${{ vars.S3_ENDPOINT == 'https://s3.buckets.ru/' || vars.S3_ENDPOINT == 'https://s3.buckets.ru' }}
         run: |
           test "$GITHUB_REF_NAME" = "accessories-v$(jq -er .revision content/source/items.json)"
           printf '%s\n' "$SIGNING_KEY" | env -u SIGNING_KEY ./content/publish.sh

@@ -28,9 +28,11 @@ publish 1
 "${s3[@]}" get-object --bucket "$S3_BUCKET" --key "$key" restored
 test "$(sha256sum restored | cut -d' ' -f1)" = "$(basename "$key" .json)"
 publish 2
+export SERIALIZED_CATALOG_WRITE=true
+publish 3
 if publish 1; then echo "Accepted a rollback" >&2; exit 1; fi
 "${s3[@]}" get-object --bucket "$S3_BUCKET" --key accessories/catalog.json index.json
-jq -er '.data | @base64d | fromjson | select(.revision == 2)' index.json >current.json
+jq -er '.data | @base64d | fromjson | select(.revision == 3)' index.json >current.json
 printf '%s\n' accessories/catalog.json textures/test >expected
 jq -r '.items[].sha256 | "accessories/assets/\(.).json"' current.json >>expected
 "${s3[@]}" list-objects-v2 --bucket "$S3_BUCKET" | jq -r '.Contents[].Key' | sort >actual
@@ -39,7 +41,7 @@ sort -u expected | diff -u - actual
 cmp texture stored
 # A broken pre-existing model must leave the previous index untouched.
 "${s3[@]}" put-object --bucket "$S3_BUCKET" --key "$key" --body texture
-if publish 2; then echo "Ignored a corrupt asset on retry" >&2; exit 1; fi
-if publish 3; then echo "Accepted a corrupt asset" >&2; exit 1; fi
+if publish 3; then echo "Ignored a corrupt asset on retry" >&2; exit 1; fi
+if publish 4; then echo "Accepted a corrupt asset" >&2; exit 1; fi
 "${s3[@]}" get-object --bucket "$S3_BUCKET" --key accessories/catalog.json unchanged
 cmp index.json unchanged
