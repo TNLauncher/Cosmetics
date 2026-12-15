@@ -31,7 +31,7 @@ public final class Skins {
         }
     }
 
-    private static String name(Object profile) throws Exception {
+    static String name(Object profile) throws Exception {
         try { return (String) profile.getClass().getMethod("getName").invoke(profile); }
         catch (NoSuchMethodException record) { return (String) profile.getClass().getMethod("name").invoke(profile); }
     }
@@ -50,7 +50,12 @@ public final class Skins {
         }
     }
 
-    private static UUID find(String name) throws IOException {
+    static UUID uuid(String s) {
+        return UUID.fromString(s.substring(0,8)+"-"+s.substring(8,12)+"-"+s.substring(12,16)+"-"+
+            s.substring(16,20)+"-"+s.substring(20));
+    }
+
+    static UUID find(String name) throws IOException {
         HttpURLConnection conn = (HttpURLConnection) new URL(
             "https://api.tnlauncher.fun/yggdrasil/api/profiles/minecraft").openConnection();
         conn.setConnectTimeout(2500);
@@ -70,9 +75,7 @@ public final class Skins {
             }
             Matcher id = ID.matcher(new String(data, 0, len, StandardCharsets.UTF_8));
             if (len == data.length || !id.find()) return null;
-            String s = id.group(1);
-            return UUID.fromString(s.substring(0,8)+"-"+s.substring(8,12)+"-"+s.substring(12,16)+"-"+
-                s.substring(16,20)+"-"+s.substring(20));
+            return uuid(id.group(1));
         } finally { conn.disconnect(); }
     }
 

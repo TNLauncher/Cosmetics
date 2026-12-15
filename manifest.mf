@@ -1,1 +1,2 @@
-MixinConfigs: tncosmetics.mixins.json
+MixinConfigs: tncosmetics.mixins.json,tnaccessories.mixins.json
+Premain-Class: fun.tnlauncher.cosmetics.Vanilla

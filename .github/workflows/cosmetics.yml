@@ -44,7 +44,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - name: Compile and verify Fabric
+      - name: Compile and verify Vanilla and Fabric
         run: ./build.sh "$GAME"
       - name: Verify Forge and NeoForge
         run: xvfb-run -a ./test/loaders.sh "$GAME"
@@ -92,10 +92,12 @@ jobs:
         with:
           name: tncosmetics-legacy
           path: target
-      - name: Run both skin hooks and verify opt-out on the game JVM
+      - name: Check both skin hooks, opt-out and accessory fixtures on the game JVM
         run: |
           agent="target/tncosmetics-legacy-$(cat VERSION).jar"
           javac -d target legacy/test/runtime/*.java
+          javac -cp "$agent" -d target legacy/test/LegacyDataCheck.java
+          java -Xverify:all -cp "target:$agent" fun.tnlauncher.legacy.LegacyDataCheck content/fixtures
           java -Xverify:all -javaagent:"$agent" -cp target RuntimeCheck
           java -Xverify:all -Dtncosmetics.disabled=true -javaagent:"$agent" -cp target RuntimeCheck
 
@@ -120,12 +122,12 @@ jobs:
             jar="target/tncosmetics-$version+$game.jar"
             hash=$(sha256sum "$jar" | cut -d' ' -f1)
             jq -ce --arg game "$game" --arg hash "$hash" \
-              '.[] | select(.game == $game) | {game, loaders, sha256: $hash}' variants.json
+              '.[] | select(.game == $game) | {game, loaders, accessories: true, vanilla_agent: true, sha256: $hash}' variants.json
           done > target/entries.jsonl
           agent="target/tncosmetics-legacy-$version.jar"
           hash=$(sha256sum "$agent" | cut -d' ' -f1)
           jq -cs --arg version "$version" --arg hash "$hash" --slurpfile clients legacy/clients.json \
-            '{version: $version, variants: ., legacy: {games: ($clients[0] | keys), sha256: $hash}}' \
+            '{version: $version, variants: ., legacy: {games: ($clients[0] | keys), accessories: ($clients[0] | keys), sha256: $hash}}' \
             target/entries.jsonl > target/catalog.json
       - name: Sign release catalog
         if: github.event_name == 'push' && github.ref_type == 'tag'

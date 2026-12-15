@@ -5,6 +5,7 @@ import static fun.tnlauncher.cosmetics.AccessoryCatalog.*;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.gson.JsonObject;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -21,7 +22,6 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.texture.Base64TextureProvider2d;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.Services;
 import net.minecraft.world.entity.Avatar;
@@ -115,9 +115,8 @@ public final class Accessories {
             var id = model.texture();
             if (textures.add(id)) {
                 try {
-                    manager.registerProvider(id, new Base64TextureProvider2d(model.png()));
-                    manager.getTexture(id);
-                } catch (RuntimeException failed) {
+                    Textures.register(manager, model);
+                } catch (IOException | RuntimeException failed) {
                     textures.remove(id);
                     manager.release(id);
                     continue;

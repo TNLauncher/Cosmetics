@@ -3,9 +3,9 @@
   "id": "tncosmetics",
   "version": "@VERSION@",
   "name": "TNLauncher Cosmetics",
-  "description": "Load signed TNLauncher skins by player name in multiplayer.",
+  "description": "Display TNLauncher skins, capes and 3D accessories.",
   "environment": "client",
-  "mixins": ["tncosmetics.mixins.json"],
+  "mixins": ["tncosmetics.mixins.json", "tnaccessories.mixins.json"],
   "depends": {
     "fabricloader": ">=0.20.1",
     "minecraft": "@GAME@",

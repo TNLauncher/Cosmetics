@@ -8,6 +8,9 @@ displayName="TNLauncher Cosmetics"
 [[mixins]]
 config="tncosmetics.mixins.json"
 
+[[mixins]]
+config="tnaccessories.mixins.json"
+
 [[dependencies.tncosmetics]]
 modId="minecraft"
 type="required"

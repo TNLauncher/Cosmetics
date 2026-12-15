@@ -33,37 +33,45 @@ xargs -P 8 -n 3 bash -ec 'fetch "$@"' _ < libraries.tsv
 cp="fabric/*:$client:$(cut -f2 libraries.tsv | paste -sd:)"
 forge=$(jq -r '.loaders.forge | split(".")[0]' <<< "$variant")
 pack=$(unzip -p "$client" version.json | jq -er .pack_version.resource_major)
-rm -rf classes test resources
+rm -rf classes test resources shaded
 cp -R "$root/resources" .
 sed -i "s/@VERSION@/$version/g; s/@GAME@/$game/g; s/@FORGE@/$forge/g" resources/META-INF/*.toml resources/fabric.mod.json
 sed -i "s/\"@PACK@\"/$pack/g" resources/pack.mcmeta
 
-sources=("$root"/src/*.java)
-if [[ $game == 26.4 ]]; then
-    sources+=("$root"/accessories/src/*.java)
-    cp "$root"/accessories/resources/* resources/
-    install -Dm644 "$root/catalog.pub" resources/fun/tnlauncher/cosmetics/catalog.pub
-    jq '.mixins += ["tnaccessories.mixins.json"]' resources/fabric.mod.json > fabric.json
-    mv fabric.json resources/fabric.mod.json
-fi
+sources=("$root"/src/*.java "$root"/accessories/src/*.java)
+# 26.3 changed model submission. 26.4 switched to texture providers.
+case "$game" in
+    26.1|26.1.*|26.2) submit=26.1; texture=26.1 ;;
+    26.3)             submit=26.3; texture=26.1 ;;
+    26.4)             submit=26.3; texture=26.4 ;;
+    *) echo "No rendering adapter for $game" >&2; exit 1 ;;
+esac
+sources+=("$root/accessories/$submit/Submit.java" "$root/accessories/$texture/Textures.java")
+cp "$root"/accessories/resources/* resources/
+install -Dm644 "$root/catalog.pub" resources/fun/tnlauncher/cosmetics/catalog.pub
 
 out="tncosmetics-$version+$game.jar"
 # Forge's Mixin supports older class files even when Minecraft requires Java 25.
 javac --release 16 -proc:none -cp "$cp" -d classes "${sources[@]}"
-jar --create --date=2026-01-01T00:00:00Z --manifest "$root/manifest.mf" --file "$out" -C classes . -C resources .
-javac --release 16 -proc:none -cp "$out:$cp" -d test "$root/test/SkinCheck.java"
+# Only Vanilla uses the agent. Its private ASM must not shadow a loader's own ASM.
+javac --release 16 -proc:none -cp "classes:$cp" -d vanilla "$root/vanilla/Vanilla.java"
+javac -proc:none -cp "fabric/*" -d test "$root/legacy/Relocate.java"
+jar cf vanilla.jar -C vanilla .
+java -cp 'test:fabric/*' Relocate vanilla.jar fabric/asm-[0-9]*.jar fabric/asm-tree-*.jar
+cp "$root/legacy/LICENSE-ASM.txt" resources/
+jar --create --date=2026-01-01T00:00:00Z --manifest "$root/manifest.mf" --file "$out" -C classes . -C resources . -C shaded .
+javac --release 16 -proc:none -cp "$out:$cp" -d test "$root/test/SkinCheck.java" "$root/test/AccessoryCheck.java"
 java -ea -cp "test:$out:$cp" fun.tnlauncher.cosmetics.SkinCheck
+java -ea -cp "test:$out:$cp" fun.tnlauncher.cosmetics.AccessoryCheck "$root/content/fixtures"
 
-if [[ $game == 26.4 ]]; then
-    javac --release 16 -proc:none -cp "$out:$cp" -d test "$root/test/AccessoryCheck.java"
-    java -ea -cp "test:$out:$cp" fun.tnlauncher.cosmetics.AccessoryCheck "$root/content/fixtures"
-fi
+javac -proc:none -cp "$out:$cp" -d test "$root/test/VanillaCheck.java"
+java -Xverify:all -javaagent:"$out" -cp "test:$out:$cp" VanillaCheck
 
 mkdir -p probe/mods
-javac --release 16 -proc:none -cp "$cp" -d probe/classes "$root/test/fabric/Probe.java"
+javac --release 16 -proc:none -cp "$cp" -d probe/classes "$root/test/fabric/Probe.java" "$root/test/Hooks.java"
 jar --create --file probe/mods/probe.jar -C probe/classes . -C "$root/test/fabric" fabric.mod.json
 cp "$out" probe/mods/tnlauncher-cosmetics.jar
-timeout 60 java -Djava.awt.headless=true -Dprobe.game="$game" -cp "$cp" net.fabricmc.loader.impl.launch.knot.KnotClient \
+timeout 60 java -Djava.awt.headless=true -cp "$cp" net.fabricmc.loader.impl.launch.knot.KnotClient \
     --gameDir "$PWD/probe" --version "$game" --accessToken test | tee fabric.log
-grep -q 'PlayerInfoMixin applied' fabric.log
+grep -q 'TN Cosmetics hooks verified' fabric.log
 sha256sum "$out"

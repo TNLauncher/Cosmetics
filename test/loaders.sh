@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run after build.sh on a Linux runner with Xvfb. Stop each client after the skin hook loads.
+# Run after build.sh on a Linux runner with Xvfb. Verify skin and accessory hooks before display startup.
 set -euo pipefail
 game=$1
 variant=$(jq -ce --arg game "$game" '.[] | select(.game == $game)' variants.json)
@@ -13,11 +13,12 @@ cp "tncosmetics-$version+$game.jar" mods/tnlauncher-cosmetics.jar
 # A separate test-only mod triggers the real loader before any OpenGL window opens.
 mkdir -p check/META-INF
 for file in resources/META-INF/*.toml; do
-    sed 's/tncosmetics/tnprobe/g; s/TNLauncher Cosmetics/TN Probe/g' "$file" > "check/META-INF/${file##*/}"
+    sed '/^\[\[mixins\]\]$/{N;/tnaccessories/d;}; s/tncosmetics/tnprobe/g; s/TNLauncher Cosmetics/TN Probe/g' \
+        "$file" > "check/META-INF/${file##*/}"
 done
-sed 's/tncosmetics/tnprobe/g' "$root/manifest.mf" > probe.mf
+echo 'MixinConfigs: tnprobe.mixins.json' > probe.mf
 cp "$root/test/fml/tnprobe.mixins.json" check/
-javac --release 16 -proc:none -cp "fabric/*:versions/$game/$game.jar" -d check "$root/test/fml/MainMixin.java"
+javac --release 16 -proc:none -cp "fabric/*:versions/$game/$game.jar" -d check "$root/test/fml/MainMixin.java" "$root/test/Hooks.java"
 jar --create --file mods/tnprobe.jar --manifest probe.mf -C check .
 
 for loader in forge neoforge; do
@@ -40,6 +41,6 @@ for loader in forge neoforge; do
         --accessToken test --uuid 0123456789ab4455a234567890abcdef --userType legacy > "$loader.log" 2>&1 || {
         tail -80 "$loader.log"; exit 1;
     }
-    grep -q 'TN Cosmetics hook verified' "$loader.log" || { tail -60 "$loader.log"; exit 1; }
-    echo "$loader $v applied TNLauncher Cosmetics to PlayerInfo"
+    grep -q 'TN Cosmetics hooks verified' "$loader.log" || { tail -60 "$loader.log"; exit 1; }
+    echo "$loader $v applied the TNLauncher Cosmetics skin and accessory hooks"
 done

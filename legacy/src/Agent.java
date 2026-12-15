@@ -7,8 +7,13 @@ import org.objectweb.asm.*;
 import org.objectweb.asm.tree.*;
 import static org.objectweb.asm.Opcodes.*;
 
-/** Only decorate the game's skin lookup. Never change authentication or player identity. */
+/** Decorate skin lookup and player rendering. Never change authentication or player identity. */
 public final class Agent implements ClassFileTransformer {
+    private final Bindings bindings;
+
+    public Agent() { this(System.getProperty("tncosmetics.game", "")); }
+    public Agent(String game) { bindings = new Bindings(game); }
+
     private static final String SESSION = "com/mojang/authlib/minecraft/MinecraftSessionService";
     private static final String PROFILE = "com/mojang/authlib/GameProfile";
     private static final String HOOK = "fun/tnlauncher/legacy/Skins";
@@ -23,6 +28,7 @@ public final class Agent implements ClassFileTransformer {
         if (name == null || (name.contains("/") && !name.startsWith("net/minecraft/"))) return null;
         // Mojang names, intermediary names and obfuscated names differ. Authlib calls stay stable.
         ClassReader reader = new ClassReader(bytes);
+        if (bindings.targets(name)) return bindings.transform(reader);
         char[] chars = new char[reader.getMaxStringLength()];
         for (int i = 1; i < reader.getItemCount(); i++) {
             int offset = reader.getItem(i);

@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.util.Unit;
 import net.minecraft.world.entity.Avatar;
 import org.joml.Quaternionf;
 
@@ -118,8 +117,7 @@ public final class AccessoryLayer extends RenderLayer<AvatarRenderState, PlayerM
         rotate(pose, bone, time, walk, fly);
         var mesh = bone.mesh();
         if (mesh != null) {
-            out.submitModel(mesh, Unit.INSTANCE, pose, mesh.renderType(item.model().texture()), light,
-                LivingEntityRenderer.getOverlayCoords(state, 0), item.color(), null, state.outlineColor);
+            Submit.model(out, mesh, pose, item, light, LivingEntityRenderer.getOverlayCoords(state, 0), state.outlineColor);
         }
         for (var child : bone.children()) {
             pose.pushPose();
