@@ -1,0 +1,40 @@
+name: Accessory content
+
+on:
+  pull_request:
+    paths: ['content/**', '.github/workflows/accessories.yml']
+  push:
+    branches: [main]
+    tags: ['accessories-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  content:
+    runs-on: ubuntu-latest
+    services:
+      s3:
+        image: motoserver/moto:5.1.14
+        ports: ['9000:5000']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 22
+      - run: node --test content/build.test.mjs
+      - run: ./content/publish.test.sh
+      - name: Publish signed accessories
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          SIGNING_KEY: ${{ secrets.SKIN_CATALOG_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          S3_BUCKET: ${{ vars.S3_BUCKET }}
+          S3_ENDPOINT: ${{ vars.S3_ENDPOINT }}
+        run: |
+          test "$GITHUB_REF_NAME" = "accessories-v$(jq -er .revision content/source/items.json)"
+          printf '%s\n' "$SIGNING_KEY" | env -u SIGNING_KEY ./content/publish.sh

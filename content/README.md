@@ -56,3 +56,15 @@ Each asset is one UTF-8 JSON object with `version: 1`, `texture` (plain base64 P
 Only in the release process, feed the Ed25519 private PEM through standard input to `node build.mjs <new-directory> --sign`. The builder verifies the signature against [the pinned public key](../catalog.pub) before creating output. It writes assets first and the index last. Keep source projects, fixtures and private keys outside the served directory.
 
 The index envelope contains base64 `data` and `signature` and fits in 1 MiB. Verify Ed25519 over the decoded data bytes before parsing the UTF-8 JSON. Require `format` equal to `tn-accessories-v1`, a positive `revision` and `items`. Each entry contains `id`, `name`, `slot`, `conflicts`, `colorable`, lowercase hex `sha256` and `size` in bytes. Check size and SHA-256 against the exact asset bytes before parsing. The JAR installation catalog `cosmetics.json` has its own schema and is built separately.
+
+## S3 publication
+
+The [content workflow](../.github/workflows/accessories.yml) tests the builder and publisher on pull requests affecting content and on main. Only a tag matching `accessories-v<revision>` publishes models. The Minecraft JAR workflow keeps its separate `vX.Y.Z` tags.
+
+1. In the Cosmetics repository configure Actions variables `S3_BUCKET` and `AWS_REGION` for the backend's private bucket. Set `S3_ENDPOINT` only for a custom S3 endpoint. It must support conditional writes with If-Match and If-None-Match.
+2. Use the existing `SKIN_CATALOG_KEY` secret and separate publisher secrets `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Limit publisher GetObject and PutObject permissions to `accessories/assets/*` and `accessories/catalog.json`. Keep `textures/*` outside its permissions.
+3. Increment `revision` in `source/items.json`, regenerate fixtures with `node build.mjs --fixtures` and run `node --test build.test.mjs`. Tag the reviewed commit, for example `accessories-v2` for revision 2.
+4. The publisher builds a fresh signed bundle, writes immutable `accessories/assets/<sha256>.json` objects and compares any existing object byte for byte. It replaces `accessories/catalog.json` last, conditional on the previous ETag or absence of that key. A failed upload leaves the old index in place. Repeating the same release restores missing files and checks existing ones without rewriting the index. A content mismatch stops publication. To roll back, republish the earlier content with a higher revision.
+5. The backend checks for updates every five minutes. Verify the served revision through `GET /v1/accessories/catalog`. No source project, signing key or fixture goes into S3.
+
+Run `./publish.test.sh` with a disposable Moto server at `127.0.0.1:9000`, AWS CLI with conditional PUT support, jq and OpenSSL. The test creates a temporary signing key and a dedicated emulator bucket.
