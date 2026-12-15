@@ -36,6 +36,15 @@ fi
 shopt -s nullglob
 for asset in assets/*.json; do
     key="accessories/$asset"
+    if [[ ${SERIALIZED_CATALOG_WRITE:-} == true ]]; then
+        if aws s3api get-object "${aws_args[@]}" --key "$key" ../existing.json > /dev/null 2>../read-error; then
+            cmp "$asset" ../existing.json
+            continue
+        elif ! grep -Eq 'NoSuchKey|AccessDenied' ../read-error; then
+            cat ../read-error >&2
+            exit 1
+        fi
+    fi
     if ! aws s3api put-object "${aws_args[@]}" --key "$key" --body "$asset" \
         --content-type application/json --cache-control 'public, max-age=31536000, immutable' \
         --if-none-match '*' > /dev/null 2>../write-error; then
@@ -51,5 +60,15 @@ if (( ${#condition[@]} == 0 )); then
     echo "Verified assets for existing catalog revision $new"
     exit 0
 fi
-aws s3api put-object "${aws_args[@]}" --key accessories/catalog.json --body catalog.json \
-    --content-type application/json --cache-control no-cache "${condition[@]}"
+catalog=("${aws_args[@]}" --key accessories/catalog.json)
+put=(put-object --body catalog.json --content-type application/json --cache-control no-cache)
+if [[ ${SERIALIZED_CATALOG_WRITE:-} == true && ${condition[0]} == --if-match ]]; then
+    # Buckets.ru lacks If-Match. Only the serialized release job may replace this index.
+    aws s3api get-object "${catalog[@]}" ../before.json >/dev/null
+    cmp ../old.json ../before.json
+    aws s3api "${put[@]}" "${catalog[@]}"
+    aws s3api get-object "${catalog[@]}" ../after.json >/dev/null
+    cmp catalog.json ../after.json
+else
+    aws s3api "${put[@]}" "${catalog[@]}" "${condition[@]}"
+fi
