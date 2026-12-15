@@ -11,6 +11,13 @@ The test build creates a new directory with `catalog.json`, `assets/<sha256>.jso
 
 | ID | Slot | Root attachments | Behavior |
 | --- | --- | --- | --- |
+| [boots-of-speed](source/boots-of-speed.bbmodel) | feet | shoe_left → legL, shoe_right → legR | Stitched leather cuffs |
+| [arcane-boots](source/arcane-boots.bbmodel) | feet | shoe_left → legL, shoe_right → legR | Blue and gold with cyan crystals |
+| [tranquil-boots](source/tranquil-boots.bbmodel) | feet | shoe_left → legL, shoe_right → legR | Green cuffs with white runes |
+| [boots-of-travel](source/boots-of-travel.bbmodel) | feet | shoe_left → legL, shoe_right → legR | Red boots with gold pinions |
+| [power-treads](source/power-treads.bbmodel) | feet | shoe_left → legL, shoe_right → legR | Fur trim and three buckles |
+| [radiance](source/radiance.bbmodel) | back | radiance → body | Conflicts with wings |
+| [battle-fury](source/battle-fury.bbmodel) | back | battle_fury → body | Conflicts with wings |
 | [gold-crown](source/gold-crown.bbmodel) | head | crown → head | Turns with the head |
 | [sneakers](source/sneakers.bbmodel) | feet | shoe_left → legL, shoe_right → legR | Single selection, independent legs, optional tint |
 | [angel-wings](source/angel-wings.bbmodel) | wings | wing_left and wing_right → body | Conflicts with back, animated in idle, walk and fly |

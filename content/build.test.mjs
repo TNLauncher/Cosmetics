@@ -67,11 +67,16 @@ test('Blockbench step, head turn and wing tips agree with the exported coordinat
   }
 })
 
-test('both sneakers cover the inner leg including the outer skin layer during a step', () => {
-  for (const { attachTo, cubes } of json('fixtures/sneakers.json').bones) {
-    const x = attachTo === 'legL' ? -2.25 : 2.25
-    assert(cubes.some(({ from, size }) =>
-      [x, 10, 0].every((v, i) => from[i] < v && v < from[i] + size[i])), attachTo)
+test('each pair covers both inner legs including the outer skin layer during a step', () => {
+  for (const { id, slot } of compile().entries) {
+    if (slot !== 'feet') continue
+    const roots = json('fixtures/' + id + '.json').bones.filter(b => b.attachTo)
+    assert.deepEqual(roots.map(b => b.attachTo), ['legL', 'legR'], id)
+    for (const { attachTo, cubes } of roots) {
+      const x = attachTo === 'legL' ? -2.25 : 2.25
+      assert(cubes.some(({ from, size }) =>
+        [x, 10, 0].every((v, i) => from[i] < v && v < from[i] + size[i])), id + ' ' + attachTo)
+    }
   }
 })
 

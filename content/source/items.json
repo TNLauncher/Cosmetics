@@ -1,6 +1,62 @@
 {
-  "revision": 1,
+  "revision": 2,
   "items": [
+    {
+      "id": "boots-of-speed",
+      "name": "Boots of Speed",
+      "slot": "feet",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "shoe_left": "legL", "shoe_right": "legR" }
+    },
+    {
+      "id": "arcane-boots",
+      "name": "Arcane Boots",
+      "slot": "feet",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "shoe_left": "legL", "shoe_right": "legR" }
+    },
+    {
+      "id": "tranquil-boots",
+      "name": "Tranquil Boots",
+      "slot": "feet",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "shoe_left": "legL", "shoe_right": "legR" }
+    },
+    {
+      "id": "boots-of-travel",
+      "name": "Boots of Travel",
+      "slot": "feet",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "shoe_left": "legL", "shoe_right": "legR" }
+    },
+    {
+      "id": "power-treads",
+      "name": "Power Treads",
+      "slot": "feet",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "shoe_left": "legL", "shoe_right": "legR" }
+    },
+    {
+      "id": "radiance",
+      "name": "Radiance",
+      "slot": "back",
+      "conflicts": ["wings"],
+      "colorable": false,
+      "roots": { "radiance": "body" }
+    },
+    {
+      "id": "battle-fury",
+      "name": "Battle Fury",
+      "slot": "back",
+      "conflicts": ["wings"],
+      "colorable": false,
+      "roots": { "battle_fury": "body" }
+    },
     {
       "id": "gold-crown",
       "name": "Корона",

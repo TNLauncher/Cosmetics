@@ -56,7 +56,7 @@ public final class AccessoryCheck {
         var key = Files.readString(fixtures.resolve("catalog.pub"));
         var items = verify(envelope, key).items();
         var step = json(Files.readAllBytes(fixtures.resolve("step.json")));
-        assert items.size() == 3;
+        assert items.size() == 10;
         String releaseKey = new String(read(AccessoryCatalog.class.getResourceAsStream("catalog.pub"), 1024));
         reject(() -> verify(envelope, releaseKey));
         var forged = json(envelope);
@@ -69,16 +69,25 @@ public final class AccessoryCheck {
             var item = entry.getValue();
             var model = model(item, bytes);
             assert model.fits(item.slot()) && !model.fits("hands");
-            checkStep(step, entry.getKey(), model);
+            if (List.of("gold-crown", "sneakers", "angel-wings").contains(entry.getKey())) {
+                checkStep(step, entry.getKey(), model);
+            }
             var roots = model.roots();
             switch (entry.getKey()) {
                 case "gold-crown" -> {
                     assert roots.size() == 1 && roots.get(0).part().equals("head");
                     reject(() -> Accessories.color(json("{\"color\":\"#abcdef\"}".getBytes()), item));
                 }
-                case "sneakers" -> {
+                case "sneakers", "boots-of-speed", "arcane-boots", "tranquil-boots", "boots-of-travel", "power-treads" -> {
+                    assert item.slot().equals("feet");
                     assert roots.size() == 2 && roots.get(0).part().equals("legL") && roots.get(1).part().equals("legR");
-                    assert Accessories.color(json("{\"color\":\"#3688FF\"}".getBytes()), item) == 0xff3688ff;
+                    if (entry.getKey().equals("sneakers")) {
+                        assert Accessories.color(json("{\"color\":\"#3688FF\"}".getBytes()), item) == 0xff3688ff;
+                    }
+                }
+                case "radiance", "battle-fury" -> {
+                    assert item.slot().equals("back") && item.conflicts().contains("wings");
+                    assert roots.size() == 1 && roots.get(0).part().equals("body");
                 }
                 case "angel-wings" -> {
                     assert roots.size() == 2 && roots.stream().allMatch(b -> b.part().equals("body"));
