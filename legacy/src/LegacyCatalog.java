@@ -188,7 +188,7 @@ final class LegacyCatalog {
         } catch (Exception missingOrCorrupt) {
         }
         try {
-            byte[] bytes = get("accessories/catalog", LIMIT);
+            byte[] bytes = get("accessories/catalog?pets=1", LIMIT);
             LegacyCatalog fresh = verify(bytes, key);
             if (cached != null && fresh.revision < cached.revision)
                 return cached;

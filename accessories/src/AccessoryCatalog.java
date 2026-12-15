@@ -141,7 +141,7 @@ final class AccessoryCatalog {
             cached = verify(read(Files.newInputStream(file), INDEX_LIMIT), key);
         } catch (Exception missingOrCorrupt) {}
         try {
-            byte[] bytes = get("accessories/catalog", INDEX_LIMIT);
+            byte[] bytes = get("accessories/catalog?pets=1", INDEX_LIMIT);
             var fresh = verify(bytes, key);
             if (cached != null && fresh.revision() < cached.revision()) return cached.items();
             save(file, bytes);
