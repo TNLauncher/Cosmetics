@@ -14,7 +14,7 @@ cd "$work/release"
 
 # A concurrent publisher must not be able to replace a newer catalog.
 condition=(--if-none-match '*')
-if etag=$(aws s3api get-object "${aws_args[@]}" --key accessories/catalog.json \
+if etag=$(aws s3api get-object "${aws_args[@]}" --key accessories/catalog-pets.json \
     --query ETag --output text ../old.json 2>../read-error); then
     revision='.data | @base64d | fromjson | .revision'
     old=$(jq -er "$revision" ../old.json)
@@ -60,7 +60,7 @@ if (( ${#condition[@]} == 0 )); then
     echo "Verified assets for existing catalog revision $new"
     exit 0
 fi
-catalog=("${aws_args[@]}" --key accessories/catalog.json)
+catalog=("${aws_args[@]}" --key accessories/catalog-pets.json)
 put=(put-object --body catalog.json --content-type application/json --cache-control no-cache)
 if [[ ${SERIALIZED_CATALOG_WRITE:-} == true && ${condition[0]} == --if-match ]]; then
     # Buckets.ru lacks If-Match. Only the serialized release job may replace this index.
