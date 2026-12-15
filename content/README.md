@@ -15,7 +15,7 @@ The test build creates a new directory with `catalog.json`, `assets/<sha256>.jso
 | [arcane-boots](source/arcane-boots.bbmodel) | feet | shoe_left → legL, shoe_right → legR | Blue and gold with cyan crystals |
 | [tranquil-boots](source/tranquil-boots.bbmodel) | feet | shoe_left → legL, shoe_right → legR | Green cuffs with white runes |
 | [boots-of-travel](source/boots-of-travel.bbmodel) | feet | shoe_left → legL, shoe_right → legR | Red boots with gold pinions |
-| [power-treads](source/power-treads.bbmodel) | feet | shoe_left → legL, shoe_right → legR | Fur trim and three buckles |
+| [power-treads](source/power-treads.bbmodel) | feet | shoe_left → legL, shoe_right → legR | Fur trim and bright clasps |
 | [radiance](source/radiance.bbmodel) | back | radiance → body | Conflicts with wings |
 | [battle-fury](source/battle-fury.bbmodel) | back | battle_fury → body | Conflicts with wings |
 | [gold-crown](source/gold-crown.bbmodel) | head | crown → head | Turns with the head |
@@ -39,9 +39,9 @@ Edit the embedded textures and geometry in `source/<id>.bbmodel`. Set each item'
 
 Use `node build.mjs --fixtures` after intentional edits, then rerun the tests. This replaces the shared Java, Rust and TypeScript examples in [fixtures](fixtures) and generates a new test signature and public key. The signed index data and model bytes match the distribution build. In fixtures, look up models by `<id>.json`. Bind each test to the public key from the same directory.
 
-The [reference pose](fixtures/step.json) gives model-space centers of zero-based cubes measured in Blockbench 5.2.2. The origin is the neck joint. The head turns 20° and the wings use the first frame. The left foot is forward, towards negative Z. The test checks the jewel, both soles and both wing tips within 0.00001 skin pixels. Recheck these markers in the editor if geometry changes. The fixture command leaves the pose and image untouched.
+The [reference pose](fixtures/step.json) gives model-space centers of zero-based cubes calculated from the Blockbench projects. The origin is the neck joint. The head turns 20° and the wings use the first frame. The left foot is forward, towards negative Z. The test checks the jewel, both shoe uppers and both wing tips within 0.00001 skin pixels. Recheck these markers if geometry changes. The fixture command leaves the pose and image untouched.
 
-![Left shoe forward, right shoe back in Blockbench](fixtures/step.png)
+![Exported sneakers with the left foot forward and right foot back](fixtures/step.png)
 
 ## Blockbench subset
 

@@ -80,6 +80,29 @@ test('each pair covers both inner legs including the outer skin layer during a s
   }
 })
 
+test('shoes including tilted trim fit within a quarter of a 12-pixel leg', () => {
+  for (const { id, slot } of compile().entries) {
+    if (slot !== 'feet') continue
+    const { bones } = json('fixtures/' + id + '.json')
+    for (const root of bones.filter(b => b.attachTo)) {
+      const heights = []
+      for (const bone of bones.filter(b => b === root || b.parent === root.name)) {
+        // The current shoes only tilt trim around X.
+        const [pitch, yaw, roll] = bone.rotation ?? [0, 0, 0]
+        assert(!yaw && !roll && (!bone.parent || !root.rotation), id)
+        const angle = pitch * Math.PI / 180
+        const [, py, pz] = bone.pivot
+        for (const { from: [, y, z], size: [, h, d] } of bone.cubes) {
+          for (const v of [y, y + h]) for (const w of [z, z + d]) {
+            heights.push(py + (v - py) * Math.cos(angle) - (w - pz) * Math.sin(angle))
+          }
+        }
+      }
+      assert(Math.max(...heights) - Math.min(...heights) <= 3 + 1e-6, id + ' ' + root.name)
+    }
+  }
+})
+
 test('overlapping shoe details do not share a face plane', () => {
   for (const { id, slot } of compile().entries) {
     if (slot !== 'feet') continue
