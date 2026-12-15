@@ -29,7 +29,7 @@ import java.util.Set;
 final class AccessoryCatalog {
     private static final int INDEX_LIMIT = 1024 * 1024;
     private static final Set<String> SLOTS = Set.of("head", "face", "neck", "chest", "back", "wings",
-        "hands", "waist", "legs", "feet", "tail", "shoulders");
+        "hands", "waist", "legs", "feet", "tail", "shoulders", "pets");
     record Item(String slot, boolean colorable, Set<String> conflicts, String hash, int size) {}
 
     static void check(boolean valid) {

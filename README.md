@@ -41,6 +41,10 @@ This changes appearance only. Players sharing a name can display the same skin e
 
 ### 3D accessories
 
+Choose **Customization → Accessories → Pets** to equip one of nine runes. It hovers beside your right shoulder and moves with your torso, including while walking or flying. You can wear wings or a backpack at the same time. Runes are cosmetic and grant no gameplay effects.
+
+Update the launcher, TNAccount plugin, backend and both client variants before publishing the first catalog containing `pets`. Older readers reject the entire catalog when they encounter an unknown slot.
+
 The client displays the active outfit in singleplayer, multiplayer and inventory previews. Join again to refresh it. The launcher can hide other players’ accessories with `-Dtncosmetics.hideOtherAccessories=true`. Set `-Dtncosmetics.disabled=true` to skip the accessory layer’s lookups and rendering.
 
 The client requests only the active selection by TN profile UUID. Remote names use the existing profile lookup, even for players with a default skin. No launcher token is required. The mod verifies the [content index](content/README.md) with Ed25519 and caches verified models by SHA-256 in `tncosmetics/accessories` inside the instance. Missing items are skipped independently. Armor and elytra take priority, and a visible backpack or pair of wings temporarily hides the cape.

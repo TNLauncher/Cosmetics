@@ -1,5 +1,5 @@
 {
-  "revision": 4,
+  "revision": 5,
   "items": [
     {
       "id": "boots-of-speed",
@@ -80,6 +80,78 @@
       "conflicts": ["back"],
       "colorable": false,
       "roots": { "wing_left": "body", "wing_right": "body" }
+    },
+    {
+      "id": "rune-damage",
+      "name": "Руна усиления урона",
+      "slot": "pets",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "hover": "body" }
+    },
+    {
+      "id": "rune-haste",
+      "name": "Руна ускорения",
+      "slot": "pets",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "hover": "body" }
+    },
+    {
+      "id": "rune-illusion",
+      "name": "Руна иллюзий",
+      "slot": "pets",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "hover": "body" }
+    },
+    {
+      "id": "rune-invisibility",
+      "name": "Руна невидимости",
+      "slot": "pets",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "hover": "body" }
+    },
+    {
+      "id": "rune-regeneration",
+      "name": "Руна регенерации",
+      "slot": "pets",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "hover": "body" }
+    },
+    {
+      "id": "rune-arcane",
+      "name": "Руна волшебства",
+      "slot": "pets",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "hover": "body" }
+    },
+    {
+      "id": "rune-shield",
+      "name": "Руна щита",
+      "slot": "pets",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "hover": "body" }
+    },
+    {
+      "id": "rune-bounty",
+      "name": "Руна богатства",
+      "slot": "pets",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "hover": "body" }
+    },
+    {
+      "id": "rune-water",
+      "name": "Руна воды",
+      "slot": "pets",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "hover": "body" }
     }
   ]
 }

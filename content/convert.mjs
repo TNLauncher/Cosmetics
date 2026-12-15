@@ -4,7 +4,7 @@ import { crc32, inflateSync } from 'node:zlib'
 export const slots = {
   head: ['head'], face: ['head'], neck: ['body'], chest: ['body', 'armL', 'armR'],
   back: ['body'], wings: ['body'], hands: ['armL', 'armR'], waist: ['body'],
-  legs: ['legL', 'legR'], feet: ['legL', 'legR'], tail: ['body'], shoulders: ['body']
+  legs: ['legL', 'legR'], feet: ['legL', 'legR'], tail: ['body'], shoulders: ['body'], pets: ['body']
 }
 
 const origins = {

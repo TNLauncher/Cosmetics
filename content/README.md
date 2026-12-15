@@ -21,6 +21,17 @@ The test build creates a new directory with `catalog.json`, `assets/<sha256>.jso
 | [gold-crown](source/gold-crown.bbmodel) | head | crown → head | Turns with the head |
 | [sneakers](source/sneakers.bbmodel) | feet | shoe_left → legL, shoe_right → legR | Single selection, independent legs, optional tint |
 | [angel-wings](source/angel-wings.bbmodel) | wings | wing_left and wing_right → body | Conflicts with back, animated in idle, walk and fly |
+| [rune-damage](source/rune-damage.bbmodel) | pets | hover → body | Ice-blue crystal cluster |
+| [rune-haste](source/rune-haste.bbmodel) | pets | hover → body | Scarlet arrowhead pointing down |
+| [rune-illusion](source/rune-illusion.bbmodel) | pets | hover → body | Twin yellow crystals |
+| [rune-invisibility](source/rune-invisibility.bbmodel) | pets | hover → body | Smoky violet prism |
+| [rune-regeneration](source/rune-regeneration.bbmodel) | pets | hover → body | Lime crystal wrapped in a vine |
+| [rune-arcane](source/rune-arcane.bbmodel) | pets | hover → body | Violet diamond with a turquoise core |
+| [rune-shield](source/rune-shield.bbmodel) | pets | hover → body | Dark shield with cyan side plates |
+| [rune-bounty](source/rune-bounty.bbmodel) | pets | hover → body | Amber crystal with a gold orbit |
+| [rune-water](source/rune-water.bbmodel) | pets | hover → body | Cyan droplet |
+
+The rune center is at (14.5, 24, −3.5) in Blockbench. The empty `hover` group swings around (0, 24, −3.5) to raise and lower the rune. Its children rotate around the rune center. Keep the three clips looping at 3 seconds for idle, 2 for walk and 2.5 for fly.
 
 ## Editing and fixtures
 
@@ -41,7 +52,7 @@ Place the standing player on the Blockbench floor with the face pointing towards
 | Slots | Allowed parts and pivots |
 | --- | --- |
 | head, face | head (0, 24, 0) |
-| neck, back, wings, waist, tail, shoulders | body (0, 24, 0) |
+| neck, back, wings, waist, tail, shoulders, pets | body (0, 24, 0) |
 | hands | armL (−5, 22, 0), armR (5, 22, 0) |
 | chest | body, armL, armR |
 | feet, legs | legL (−1.9, 12, 0), legR (1.9, 12, 0) |
