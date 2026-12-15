@@ -80,15 +80,32 @@ test('each pair covers both inner legs including the outer skin layer during a s
   }
 })
 
+test('overlapping shoe details do not share a face plane', () => {
+  for (const { id, slot } of compile().entries) {
+    if (slot !== 'feet') continue
+    for (const { name, cubes } of json('fixtures/' + id + '.json').bones) {
+      for (const [i, a] of cubes.entries()) {
+        for (const b of cubes.slice(i + 1)) {
+          const offset = b.from.map((v, axis) => v - a.from[axis])
+          if (offset.some((v, axis) => v >= a.size[axis] || -v >= b.size[axis])) continue
+          const aligned = offset.some((v, axis) => v === 0 || Math.abs(v + b.size[axis] - a.size[axis]) < 1e-6)
+          assert(!aligned, id + ' ' + name + ' ' + a.from + ' / ' + b.from)
+        }
+      }
+    }
+  }
+})
+
 test('clips flap in opposite directions, children retain absolute pivots', () => {
   const project = json('source/angel-wings.bbmodel')
   const [left, right] = project.outliner
   left.children.push(right)
   project.outliner.pop()
   const { bones, clips } = convert(project, { wing_left: 'body' }, 'wings')
-  assert.equal(bones[1].parent, 'wing_left')
-  assert.equal(bones[1].attachTo, undefined)
-  assert.deepEqual(bones[1].pivot, [-1.5, 3, 2.5])
+  const child = bones.find(bone => bone.name === 'wing_right')
+  assert.equal(child.parent, 'wing_left')
+  assert.equal(child.attachTo, undefined)
+  assert.deepEqual(child.pivot, [-1.5, 3, 2.5])
   for (const [name, amplitude] of Object.entries({ idle: 6, walk: 14, fly: 38 })) {
     const { wing_left, wing_right } = clips[name].tracks
     assert.equal(wing_left[4][2], -amplitude)
