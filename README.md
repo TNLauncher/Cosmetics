@@ -41,7 +41,7 @@ This changes appearance only. Players sharing a name can display the same skin e
 
 ### 3D accessories
 
-Choose **Customization → Accessories → Pets** to equip one of nine runes. It hovers beside your right shoulder and moves with your torso, including while walking or flying. You can wear wings or a backpack at the same time. Runes are cosmetic and grant no gameplay effects.
+Choose **Customization → Accessories → Pets** to equip one of nine runes or three dragons. Your pet hovers beside your right shoulder and moves with your torso, including while walking or flying. You can wear wings or a backpack at the same time. Pets are cosmetic and grant no gameplay effects.
 
 Update the launcher, TNAccount plugin, backend and both client variants before publishing the first catalog containing `pets`. Older readers reject the entire catalog when they encounter an unknown slot.
 

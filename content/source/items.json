@@ -1,5 +1,5 @@
 {
-  "revision": 7,
+  "revision": 8,
   "items": [
     {
       "id": "boots-of-speed",
@@ -148,6 +148,30 @@
     {
       "id": "rune-water",
       "name": "Руна воды",
+      "slot": "pets",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "hover": "body" }
+    },
+    {
+      "id": "dragon-ember",
+      "name": "Дракон Огонёк",
+      "slot": "pets",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "hover": "body" }
+    },
+    {
+      "id": "dragon-frost",
+      "name": "Дракон Иней",
+      "slot": "pets",
+      "conflicts": [],
+      "colorable": false,
+      "roots": { "hover": "body" }
+    },
+    {
+      "id": "dragon-dusk",
+      "name": "Дракон Сумрак",
       "slot": "pets",
       "conflicts": [],
       "colorable": false,

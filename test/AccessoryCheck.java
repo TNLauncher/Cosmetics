@@ -56,7 +56,7 @@ public final class AccessoryCheck {
         var key = Files.readString(fixtures.resolve("catalog.pub"));
         var items = verify(envelope, key).items();
         var step = json(Files.readAllBytes(fixtures.resolve("step.json")));
-        assert items.size() == 19;
+        assert items.size() == 22;
         String releaseKey = new String(read(AccessoryCatalog.class.getResourceAsStream("catalog.pub"), 1024));
         reject(() -> verify(envelope, releaseKey));
         var forged = json(envelope);
@@ -99,13 +99,14 @@ public final class AccessoryCheck {
                     assert Math.abs(fly - AccessoryLayer.angle(left, 1, .9f, 0, 1)) < .0001;
                 }
                 case "rune-damage", "rune-haste", "rune-illusion", "rune-invisibility", "rune-regeneration",
-                     "rune-arcane", "rune-shield", "rune-bounty", "rune-water" -> {
+                     "rune-arcane", "rune-shield", "rune-bounty", "rune-water",
+                     "dragon-ember", "dragon-frost", "dragon-dusk" -> {
                     assert item.slot().equals("pets") && !item.colorable() && item.conflicts().isEmpty();
                     assert roots.size() == 1 && roots.get(0).part().equals("body");
                     var hover = roots.get(0);
-                    assert AccessoryLayer.angle(hover, 2, .75f, 0, 0) > 0;
-                    assert AccessoryLayer.angle(hover, 2, .5f, 1, 0) > 0;
-                    assert AccessoryLayer.angle(hover, 2, .625f, 0, 1) > 0;
+                    assert AccessoryLayer.angle(hover, 2, .375f, 0, 0) > 0;
+                    assert AccessoryLayer.angle(hover, 2, .25f, 1, 0) > 0;
+                    assert AccessoryLayer.angle(hover, 2, .25f, 0, 1) > 0;
                 }
                 default -> throw new AssertionError(entry.getKey());
             }

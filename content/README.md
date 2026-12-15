@@ -30,6 +30,9 @@ The test build creates a new directory with `catalog.json`, `assets/<sha256>.jso
 | [rune-shield](source/rune-shield.bbmodel) | pets | hover → body | Dark shield with cyan side plates |
 | [rune-bounty](source/rune-bounty.bbmodel) | pets | hover → body | Amber crystal with a gold orbit |
 | [rune-water](source/rune-water.bbmodel) | pets | hover → body | Cyan droplet |
+| [dragon-ember](source/dragon-ember.bbmodel) | pets | hover → body | Terracotta dragon with copper wings |
+| [dragon-frost](source/dragon-frost.bbmodel) | pets | hover → body | Steel-blue dragon with pale blue wings |
+| [dragon-dusk](source/dragon-dusk.bbmodel) | pets | hover → body | Plum dragon with dusty rose wings |
 
 The rune center is at (14.5, 24, −3.5) in Blockbench. The empty `hover` group swings around (0, 24, −3.5) to raise and lower the rune. Its children rotate around the rune center. Keep the three clips looping at 3 seconds for idle, 2 for walk and 2.5 for fly.
 
